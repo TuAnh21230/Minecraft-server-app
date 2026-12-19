@@ -1,0 +1,14 @@
+{
+  "servers": [
+    "Lobby",
+    "Survival",
+    "K"
+  ],
+  "folders": [
+    "Chung",
+    "Economy",
+    "Security"
+  ],
+  "plugins": [],
+  "globalNotes": ""
+}

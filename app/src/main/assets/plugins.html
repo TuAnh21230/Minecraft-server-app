@@ -1,58 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Plugins</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plugins</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar"><a href="index.html">←</a><h1>Plugins</h1><button class="primary" onclick="openForm()">+ Thêm</button></header>
-  <main>
-    <input id="q" placeholder="Tìm tên, mã ID, server, thư mục..." oninput="render()">
-    <div id="form" class="card hidden">
-      <input id="name" placeholder="Tên plugin">
-      <input id="ver" placeholder="Phiên bản MC (vd: 26.2)">
-      <select id="server"></select><select id="folder"></select>
-      <textarea id="code" rows="4" placeholder="Code / YAML"></textarea>
-      <textarea id="note" rows="2" placeholder="Ghi chú riêng"></textarea>
-      <div class="row"><button class="primary" onclick="saveP()">Lưu</button><button onclick="closeForm()">Hủy</button></div>
+  <header class="topbar"><a class="btn" href="index.html">←</a><h1>Plugins</h1></header>
+  <main class="wrap stack">
+    <div class="row">
+      <input id="q" placeholder="Tìm tên, mã ID, server, thư mục..." />
+      <button class="btn primary" id="add" type="button">+ Thêm</button>
     </div>
-    <div id="list"></div>
+    <div id="list" class="stack"></div>
   </main>
   <script src="shared.js"></script>
   <script>
-    let editId = null;
-    function fillOpts() {
-      const d = getData();
-      server.innerHTML = d.servers.map(x => `<option>${x}</option>`).join("");
-      folder.innerHTML = d.folders.map(x => `<option>${x}</option>`).join("");
-    }
-    function openForm(id = null) {
-      editId = id; fillOpts(); form.classList.remove("hidden");
-      const p = getData().plugins.find(x => x.id === id);
-      name.value = p?.name || ""; ver.value = p?.version || "";
-      if (p) { server.value = p.server; folder.value = p.folder; }
-      code.value = p?.code || ""; note.value = p?.note || "";
-      const draft = localStorage.getItem("mc_ai_draft");
-      if (!id && draft) { code.value = draft; localStorage.removeItem("mc_ai_draft"); }
-    }
-    function closeForm() { form.classList.add("hidden"); editId = null; }
-    function saveP() {
-      if (!name.value.trim()) return toast("Nhập tên plugin");
-      const d = getData();
-      const obj = { id: editId || genId(), name: name.value.trim(), version: ver.value.trim(), server: server.value, folder: folder.value, code: code.value, note: note.value };
-      const idx = d.plugins.findIndex(x => x.id === editId);
-      if (idx >= 0) d.plugins[idx] = obj; else d.plugins.unshift(obj);
-      setData(d); closeForm(); render(); toast("Đã lưu " + obj.id);
-    }
-    function delP(id) { const d = getData(); d.plugins = d.plugins.filter(x => x.id !== id); setData(d); render(); }
+    let items = loadPlugins();
     function render() {
-      const kw = q.value.toLowerCase();
-      list.innerHTML = getData().plugins.filter(p => (p.name+p.id+p.server+p.folder).toLowerCase().includes(kw)).map(p =>
-        `<div class="card"><b>${p.name}</b> <span class="badge">${p.id}</span><div class="meta">${p.server}/${p.folder} • ${p.version||"?"}</div><div class="row"><button onclick="openForm('${p.id}')">Sửa</button><button onclick="delP('${p.id}')">Xóa</button></div></div>`
-      ).join("") || `<div class="meta">Trống.</div>`;
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const rows = items.filter(p => !q || `${p.name} ${p.note}`.toLowerCase().includes(q));
+      document.getElementById("list").innerHTML = rows.length
+        ? rows.map(p => `<div class="card"><strong>${p.name}</strong><div class="muted">${p.note}</div></div>`).join("")
+        : `<div class="card muted">Trống.</div>`;
     }
+    document.getElementById("q").oninput = render;
+    document.getElementById("add").onclick = async () => {
+      const name = await mcPrompt("Tên plugin:", "", "Thêm Plugin");
+      if (!name?.trim()) return;
+      const note = (await mcPrompt("Ghi chú / server:", "", "Chi tiết Plugin")) || "";
+      items.unshift({ name: name.trim(), note: note.trim() });
+      savePlugins(items);
+      render();
+    };
     render();
-    if (localStorage.getItem("mc_ai_draft")) openForm();
   </script>
 </body>
 </html>

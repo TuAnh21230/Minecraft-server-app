@@ -1,25 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Thư mục</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thư mục</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar"><a href="index.html">←</a><h1>Thư mục</h1></header>
-  <main>
-    <div class="card"><h3>Thư mục Server</h3><div class="row"><input id="ns" placeholder="Tên server"><button class="primary" onclick="add('servers',ns)">Tạo</button></div><div id="sList" class="chips"></div></div>
-    <div class="card"><h3>Thư mục Plugins</h3><div class="row"><input id="nf" placeholder="Tên thư mục"><button class="primary" onclick="add('folders',nf)">Tạo</button></div><div id="fList" class="chips"></div></div>
+  <header class="topbar"><a class="btn" href="index.html">←</a><h1>Thư mục</h1></header>
+  <main class="wrap stack">
+    <div class="card"><strong>file/app</strong><div class="muted">APK, AAB, IPA, XAPK, EXE</div></div>
+    <div class="card"><strong>file/mods</strong><div class="muted">Java (mrpack, litematic, schem) &amp; Bedrock (mcpack, mcaddon, mcworld)</div></div>
+    <div class="card"><strong>file/plugins</strong><div class="muted">JAR, SK, YML, YAML, TOML</div></div>
+    <div class="card"><strong>file/images · videos · audio · docs · code · archives</strong><div class="muted">Tự nhận diện theo đuôi &amp; MIME</div></div>
   </main>
-  <script src="shared.js"></script>
-  <script>
-    function add(k, inp) { const v = inp.value.trim(); if (!v) return; const d = getData(); if (!d[k].includes(v)) d[k].push(v); setData(d); inp.value = ""; render(); }
-    function del(k, i) { const d = getData(); d[k].splice(i, 1); setData(d); render(); }
-    function render() {
-      const d = getData();
-      sList.innerHTML = d.servers.map((x, i) => `<div class="chip">${x}<span onclick="del('servers',${i})">×</span></div>`).join("");
-      fList.innerHTML = d.folders.map((x, i) => `<div class="chip">${x}<span onclick="del('folders',${i})">×</span></div>`).join("");
-    }
-    render();
-  </script>
 </body>
 </html>

@@ -1,21 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sổ ghi chú</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sổ ghi chú</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar"><a href="index.html">←</a><h1>Sổ ghi chú</h1></header>
-  <main>
-    <div class="card">
-      <textarea id="note" rows="14" placeholder="Ghi chú lệnh, permission, ý tưởng plugin..."></textarea>
-      <button class="primary" onclick="saveN()">Lưu ghi chú</button>
+  <header class="topbar"><a class="btn" href="index.html">←</a><h1>Sổ ghi chú</h1></header>
+  <main class="wrap stack">
+    <div class="row">
+      <input id="colName" placeholder="Tên cột mới (vd: Test, Backup...)" />
+      <button class="btn primary" id="addCol" type="button">+ Thêm cột</button>
     </div>
+    <div id="board" class="board"></div>
   </main>
   <script src="shared.js"></script>
   <script>
-    note.value = getData().globalNotes || "";
-    function saveN() { const d = getData(); d.globalNotes = note.value; setData(d); toast("Đã lưu"); }
+    let board = loadBoard();
+    function render() {
+      document.getElementById("board").innerHTML = board.map((col, ci) => `
+        <div class="col">
+          <div class="between"><strong>${col.title} (${col.cards.length})</strong><button class="btn" onclick="addCard(${ci})">+ Thẻ</button></div>
+          ${col.cards.map((c, di) => `
+            <div class="note">
+              <textarea oninput="board[${ci}].cards[${di}].text=this.value;saveBoard(board)">${c.text}</textarea>
+              <div class="note-actions">
+                <button onclick="moveCard(${ci},${di},-1)" ${ci===0?"disabled":""}>←</button>
+                <button onclick="moveCard(${ci},${di},1)" ${ci===board.length-1?"disabled":""}>→</button>
+                <button onclick="delCard(${ci},${di})">Xóa</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+    function addCard(ci) { board[ci].cards.push({ id: "c"+Date.now(), text: "" }); saveBoard(board); render(); }
+    function moveCard(ci, di, d) { const t=ci+d; if(t<0||t>=board.length)return; const [x]=board[ci].cards.splice(di,1); board[t].cards.push(x); saveBoard(board); render(); }
+    function delCard(ci, di) { board[ci].cards.splice(di,1); saveBoard(board); render(); }
+    document.getElementById("addCol").onclick = () => {
+      const v = document.getElementById("colName").value.trim(); if(!v)return;
+      board.push({ id: "col"+Date.now(), title: v, cards: [] }); document.getElementById("colName").value=""; saveBoard(board); render();
+    };
+    render();
   </script>
 </body>
 </html>

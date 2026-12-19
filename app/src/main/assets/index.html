@@ -1,28 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Minecraft Server</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Minecraft Server</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar"><h1>Minecraft Server</h1></header>
-  <main class="grid">
-    <a class="tile" href="plugins.html">Plugins</a>
-    <a class="tile" href="folders.html">Thư mục Server & Plugins</a>
-    <a class="tile" href="notes.html">Sổ ghi chú</a>
-    <a class="tile" href="ai.html">AI tạo Plugin</a>
-    <a class="tile" href="settings.html">Cài đặt (Firebase / AI)</a>
-    <button class="tile primary" onclick="syncNow('pull')">Tải từ GitHub</button>
-    <button class="tile primary" onclick="syncNow('push')">Lưu lên GitHub</button>
+  <main class="wrap grid-2">
+    <a class="tile" href="plugins.html"><strong>Plugins</strong><span>Tìm kiếm &amp; quản lý</span></a>
+    <a class="tile" href="folders.html"><strong>Thư mục Server &amp; Plugins</strong><span>Cây thư mục file/&lt;mục&gt;</span></a>
+    <a class="tile" href="notes.html"><strong>Sổ ghi chú</strong><span>Board nhiều cột &amp; thẻ</span></a>
+    <a class="tile" href="ai.html"><strong>AI tạo Plugin</strong><span>Prompt &amp; lưu plugin</span></a>
+    <a class="tile" href="settings.html"><strong>Cài đặt</strong><span>Firebase, Repo &amp; AI Keys</span></a>
+    <a class="tile" href="upload.html"><strong>Lưu lên GitHub</strong><span>Upload vào file/&lt;mục&gt;</span></a>
   </main>
-  <script src="shared.js"></script>
-  <script>
-    async function syncNow(mode) {
-      try {
-        if (mode === "pull") { await ghPull(); toast("Đã tải từ GitHub"); }
-        else { await ghPush(); toast("Đã lưu lên GitHub"); }
-      } catch (e) { toast(e.message); }
-    }
-  </script>
 </body>
 </html>

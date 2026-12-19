@@ -1,69 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cài đặt</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cài đặt</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar"><a href="index.html">←</a><h1>Cài đặt</h1></header>
-  <main>
-    <div class="card">
-      <h3>Firebase (chứa GitHub Token)</h3>
-      <input id="fbUrl" placeholder="https://...firebasedatabase.app">
-      <input id="fbPath" placeholder="Path (vd: mc/gh_token)">
-      <input id="fbAuth" type="password" placeholder="DB Secret / Auth (nếu có)">
-      <button onclick="pullToken()">Lấy GitHub Token từ Firebase</button>
+  <header class="topbar"><a class="btn" href="index.html">←</a><h1>Cài đặt</h1></header>
+  <main class="wrap stack">
+    <div class="card stack">
+      <strong>Firebase &amp; GitHub Repo</strong>
+      <input id="fbUrl" placeholder="Firebase RTDB URL" />
+      <input id="tokenPath" placeholder="Token path (mc/gh_token)" />
+      <input id="owner" placeholder="Owner" />
+      <input id="repo" placeholder="Repo" />
+      <input id="branch" placeholder="Branch" />
+      <button class="btn primary" id="save" type="button">Lưu cấu hình</button>
     </div>
-    <div class="card">
-      <h3>GitHub Repo</h3>
-      <input id="ghOwner" placeholder="Owner"><input id="ghRepo" placeholder="Repo">
-      <input id="ghBranch" placeholder="Branch (vd: main)">
-      <input id="ghPath" placeholder="File (vd: mc-data.json)">
-    </div>
-    <div class="card">
-      <h3>API Keys AI</h3>
-      <input id="key_gemini" type="password" placeholder="Gemini Key">
-      <input id="key_openai" type="password" placeholder="OpenAI Key">
-      <input id="key_anthropic" type="password" placeholder="Anthropic Key">
-      <input id="key_deepseek" type="password" placeholder="DeepSeek Key">
-      <input id="key_groq" type="password" placeholder="Groq Key">
-      <input id="key_xai" type="password" placeholder="xAI Key">
-      <input id="key_mistral" type="password" placeholder="Mistral Key">
-      <input id="key_openrouter" type="password" placeholder="OpenRouter Key">
-      <input id="key_custom" type="password" placeholder="Custom Key">
-      <input id="url_custom" placeholder="Custom URL (/v1/chat/completions)">
-      <button class="primary" onclick="save()">Lưu tất cả</button>
-    </div>
-    <div class="card">
-      <h3>JSON Backup</h3>
-      <div class="row"><button onclick="exp()">Xuất</button><button onclick="imp()">Nhập</button></div>
+    <div class="card stack">
+      <strong>API Keys AI</strong>
+      <input id="gemini" type="password" placeholder="Gemini Key" />
+      <input id="openai" type="password" placeholder="OpenAI Key" />
+      <input id="anthropic" type="password" placeholder="Anthropic Key" />
+      <input id="deepseek" type="password" placeholder="DeepSeek Key" />
+      <input id="groq" type="password" placeholder="Groq Key" />
     </div>
   </main>
   <script src="shared.js"></script>
   <script>
-    const fields = ["fbUrl","fbPath","fbAuth","ghOwner","ghRepo","ghBranch","ghPath","key_gemini","key_openai","key_anthropic","key_deepseek","key_groq","key_xai","key_mistral","key_openrouter","key_custom","url_custom"];
-    const cfg = getCfg();
-    fields.forEach(k => { if (cfg[k]) document.getElementById(k).value = cfg[k]; });
-    function save() {
-      const c = getCfg();
-      fields.forEach(k => c[k] = document.getElementById(k).value.trim());
-      setCfg(c); toast("Đã lưu");
-    }
-    async function pullToken() {
-      save();
-      try { await fetchGitHubTokenFromFirebase(); toast("Đã lấy GitHub Token từ Firebase"); }
-      catch (e) { toast(e.message); }
-    }
-    function exp() {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(getData(),null,2)],{type:"application/json"}));
-      a.download = "mc-backup.json"; a.click();
-    }
-    function imp() {
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json";
-      inp.onchange = e => e.target.files[0]?.text().then(t => { setData(JSON.parse(t)); toast("Đã nhập"); });
-      inp.click();
-    }
+    const cfg = loadConfig();
+    fbUrl.value = cfg.firebaseUrl || "";
+    tokenPath.value = cfg.tokenPath || "mc/gh_token";
+    owner.value = cfg.owner || "TuAnh21230";
+    repo.value = cfg.repo || "Minecraft-server-app";
+    branch.value = cfg.branch || "main";
+    gemini.value = cfg.keys?.gemini || "";
+    openai.value = cfg.keys?.openai || "";
+    anthropic.value = cfg.keys?.anthropic || "";
+    deepseek.value = cfg.keys?.deepseek || "";
+    groq.value = cfg.keys?.groq || "";
+    save.onclick = async () => {
+      saveConfig({
+        ...cfg,
+        firebaseUrl: fbUrl.value.trim(),
+        tokenPath: tokenPath.value.trim() || "mc/gh_token",
+        owner: owner.value.trim() || "TuAnh21230",
+        repo: repo.value.trim() || "Minecraft-server-app",
+        branch: branch.value.trim() || "main",
+        keys: {
+          gemini: gemini.value.trim(),
+          openai: openai.value.trim(),
+          anthropic: anthropic.value.trim(),
+          deepseek: deepseek.value.trim(),
+          groq: groq.value.trim(),
+        },
+      });
+      await mcModal("Đã lưu cấu hình.", "Cài đặt");
+    };
   </script>
 </body>
 </html>

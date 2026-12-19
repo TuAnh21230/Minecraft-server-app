@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Tạo Plugin</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a href="index.html">←</a><h1>AI Tạo Plugin</h1></header>
+  <main>
+    <div class="card">
+      <button class="model-btn" onclick="openModelModal()">
+        <div>
+          <b id="curModelName">Gemini 2.5 Flash</b>
+          <div class="meta" id="curModelTag" style="margin:2px 0 0">Google • Nhanh</div>
+        </div>
+        <span class="badge">Đổi model</span>
+      </button>
+      <input id="customModelId" class="hidden" placeholder="Nhập ID model custom">
+      <textarea id="prompt" rows="4" placeholder="Mô tả plugin muốn tạo hoặc lỗi cần sửa..."></textarea>
+      <div class="row">
+        <button class="primary" onclick="run()">Gửi AI</button>
+        <button onclick="toPlugin()">Lưu thành Plugin</button>
+      </div>
+      <pre id="out" class="output"></pre>
+    </div>
+  </main>
+  <div id="modelModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModelModal()">
+    <div class="modal-embed">
+      <div class="modal-head"><h3>Chọn Model AI</h3><button onclick="closeModelModal()">Đóng</button></div>
+      <div id="modelList"></div>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+  <script>
+    let sel = AI_MODELS[1];
+    function openModelModal() {
+      modelList.innerHTML = AI_MODELS.map(m => `
+        <div class="model-item ${m.id === sel.id ? "active" : ""}" onclick="pickModel('${m.id}')">
+          <div><b>${m.name}</b><small>${m.tag}</small></div>
+          <span class="badge">${m.provider}</span>
+        </div>
+      `).join("");
+      modelModal.classList.remove("hidden");
+    }
+    function closeModelModal() { modelModal.classList.add("hidden"); }
+    function pickModel(id) {
+      sel = AI_MODELS.find(x => x.id === id);
+      curModelName.textContent = sel.name;
+      curModelTag.textContent = sel.tag;
+      customModelId.classList.toggle("hidden", sel.provider !== "custom");
+      closeModelModal();
+    }
+    async function run() {
+      const cfg = getCfg(), key = cfg["key_" + sel.provider];
+      const modelId = sel.provider === "custom" ? customModelId.value.trim() : sel.id;
+      if (!key) return toast("Thiếu API Key cho " + sel.provider);
+      if (!prompt.value.trim()) return toast("Nhập nội dung yêu cầu");
+      out.textContent = "Đang gọi " + sel.name + "...";
+      try {
+        if (sel.provider === "gemini") {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${key}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt.value }] }] })
+          });
+          const j = await r.json();
+          out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(j, null, 2);
+        } else if (sel.provider === "anthropic") {
+          const r = await fetch(PROVIDER_URLS.anthropic, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+            body: JSON.stringify({ model: modelId, max_tokens: 2048, messages: [{ role: "user", content: prompt.value }] })
+          });
+          const j = await r.json();
+          out.textContent = j.content?.[0]?.text || JSON.stringify(j, null, 2);
+        } else {
+          const url = sel.provider === "custom" ? cfg.url_custom : PROVIDER_URLS[sel.provider];
+          const r = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+            body: JSON.stringify({ model: modelId, messages: [{ role: "user", content: prompt.value }] })
+          });
+          const j = await r.json();
+          out.textContent = j.choices?.[0]?.message?.content || JSON.stringify(j, null, 2);
+        }
+      } catch (e) { out.textContent = "Lỗi: " + e.message; }
+    }
+    function toPlugin() {
+      if (!out.textContent.trim()) return toast("Chưa có kết quả");
+      localStorage.setItem("mc_ai_draft", out.textContent);
+      location.href = "plugins.html";
+    }
+  </script>
+</body>
+</html>

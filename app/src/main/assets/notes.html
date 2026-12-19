@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sổ ghi chú</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a href="index.html">←</a><h1>Sổ ghi chú</h1></header>
+  <main>
+    <div class="card">
+      <textarea id="note" rows="14" placeholder="Ghi chú lệnh, permission, ý tưởng plugin..."></textarea>
+      <button class="primary" onclick="saveN()">Lưu ghi chú</button>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    note.value = getData().globalNotes || "";
+    function saveN() { const d = getData(); d.globalNotes = note.value; setData(d); toast("Đã lưu"); }
+  </script>
+</body>
+</html>

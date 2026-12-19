@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lưu lên GitHub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar"><a class="btn" href="index.html">←</a><h1>Lưu lên GitHub</h1></header>
+  <main class="wrap stack">
+    <div class="card stack">
+      <input id="file" type="file" />
+      <select id="cat">
+        <option value="">Tự động</option>
+        <option value="app">app</option>
+        <option value="mods">mods</option>
+        <option value="plugins">plugins</option>
+        <option value="docs">docs</option>
+        <option value="images">images</option>
+        <option value="other">other</option>
+      </select>
+      <input id="token" type="password" placeholder="GitHub PAT (Contents: Read & write)" />
+      <button class="btn primary" id="go" type="button">Upload vào file/&lt;mục&gt;</button>
+      <div id="status" class="muted"></div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    document.getElementById("go").onclick = async () => {
+      const file = document.getElementById("file").files[0];
+      const category = document.getElementById("cat").value;
+      const token = document.getElementById("token").value.trim();
+      const status = document.getElementById("status");
+      if (!file || !token) return (status.textContent = "Chọn file và nhập PAT.");
+      status.textContent = "Đang upload...";
+      try {
+        const res = await uploadToGitHubFileFolder({ token, file, category });
+        status.textContent = "Đã lưu: " + res.content.path;
+      } catch (e) {
+        status.textContent = "Lỗi: " + e.message;
+      }
+    };
+  </script>
+</body>
+</html>
